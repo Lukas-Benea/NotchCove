@@ -1,0 +1,35 @@
+// NotchCove – zentrale Projekt-Einstellungen
+//
+// App-Name und Bundle-ID stehen NUR hier. Zum Umbenennen reicht es,
+// APP_NAME und APP_BUNDLE_ID zu ändern (Ordner/Projekt optional danach).
+
+APP_NAME = NotchCove
+APP_BUNDLE_ID = com.lukasbenea.notchcove
+
+// Signierung: kostenloses „Personal Team“ aus Xcode → Einstellungen → Accounts
+DEVELOPMENT_TEAM = QS376P3AB5
+CODE_SIGN_STYLE = Automatic
+CODE_SIGN_IDENTITY = Apple Development
+
+// Plattform & Sprache
+SDKROOT = macosx
+MACOSX_DEPLOYMENT_TARGET = 14.0
+SWIFT_VERSION = 6.0
+SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor
+SWIFT_APPROACHABLE_CONCURRENCY = YES
+SWIFT_EMIT_LOC_STRINGS = YES
+LOCALIZATION_PREFERS_STRING_CATALOGS = YES
+
+// Kein App Sandbox (Window Snap, globale Monitore, ⌘V brauchen das). Vertrieb als DMG.
+ENABLE_APP_SANDBOX = NO
+ENABLE_HARDENED_RUNTIME = YES
+ENABLE_USER_SCRIPT_SANDBOXING = YES
+
+// Rechte (Hardened Runtime braucht Entitlements für Kalender und Kamera)
+CODE_SIGN_ENTITLEMENTS = Config/NotchCove.entitlements
+INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = NotchCove zeigt deine nächsten Termine in der Insel. Die Daten bleiben auf deinem Mac.
+INFOPLIST_KEY_NSCalendarsUsageDescription = NotchCove zeigt deine nächsten Termine in der Insel. Die Daten bleiben auf deinem Mac.
+INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = NotchCove zeigt fällige Erinnerungen und lässt dich sie abhaken. Die Daten bleiben auf deinem Mac.
+INFOPLIST_KEY_NSRemindersUsageDescription = NotchCove zeigt fällige Erinnerungen und lässt dich sie abhaken. Die Daten bleiben auf deinem Mac.
+INFOPLIST_KEY_NSCameraUsageDescription = Der Kamera-Spiegel zeigt dein Bild nur in der Insel. Es wird nichts aufgenommen oder gespeichert.
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
