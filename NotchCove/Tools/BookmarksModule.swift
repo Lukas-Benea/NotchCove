@@ -33,6 +33,7 @@ final class BookmarksModule: NotchModule {
     let title = String(localized: "Lesezeichen")
     let icon = "bookmark"
     var isEnabledByDefault: Bool { false }
+    var usesHorizontalScrolling: Bool { true }
     let settings: AppSettings
 
     init(settings: AppSettings) { self.settings = settings }

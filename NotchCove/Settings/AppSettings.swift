@@ -237,6 +237,8 @@ final class AppSettings {
     var liveActivitiesEnabled: Bool { didSet { save(liveActivitiesEnabled, .liveActivitiesEnabled) } }
     var downloadActivityEnabled: Bool { didSet { save(downloadActivityEnabled, .downloadActivityEnabled) } }
     var hudEnabled: Bool { didSet { save(hudEnabled, .hudEnabled) } }
+    /// Live Activities ausblenden, wenn eine App im Vollbild läuft (Film, Spiel …)
+    var hideActivitiesInFullscreen: Bool { didSet { save(hideActivitiesInFullscreen, .hideActivitiesInFullscreen) } }
 
     var activeProfile: NotchProfile? {
         profiles.first { $0.id.uuidString == activeProfileID }
@@ -335,6 +337,7 @@ final class AppSettings {
         liveActivitiesEnabled = defaults.value(.liveActivitiesEnabled) ?? true
         downloadActivityEnabled = defaults.value(.downloadActivityEnabled) ?? false
         hudEnabled = defaults.value(.hudEnabled) ?? false
+        hideActivitiesInFullscreen = defaults.value(.hideActivitiesInFullscreen) ?? true
         onboardingCompleted = defaults.value(.onboardingCompleted) ?? false
         aiActionsEnabled = defaults.value(.aiActionsEnabled) ?? true
         minimalMode = defaults.value(.minimalMode) ?? false
@@ -371,7 +374,7 @@ final class AppSettings {
         case dropActionPresentation, dropResultLocation, dropActionLayout, jpegQuality, resizeMaxEdge, favoriteFolders
         case snapEnabled, snapDelay, snapShowPreview, snapGap, customSnapZones
         case recentColors, colorFormatRGB, bookmarks, dashboardSlots, profiles, activeProfileID, profileAutoSwitch
-        case liveActivitiesEnabled, downloadActivityEnabled, hudEnabled
+        case liveActivitiesEnabled, downloadActivityEnabled, hudEnabled, hideActivitiesInFullscreen
         case onboardingCompleted, aiActionsEnabled, minimalMode
         case vaultAutoLock, vaultClipboardSeconds, vaultGeneratorEnabled, vaultTOTPEnabled, vaultCheckEnabled, generatorOptions
     }

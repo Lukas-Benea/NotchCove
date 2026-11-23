@@ -532,4 +532,5 @@ EN = {
     "Schlüssel oder otpauth://": "Key or otpauth://",
     "Minimal-Modus": "Minimal mode",
     "Nur der Name des Moduls statt aller Tabs; Wechsel per Zwei-Finger-Wisch": "Only the module name instead of all tabs; switch with a two-finger swipe",
+    "Im Vollbild ausblenden (Filme, Spiele)": "Hide in full screen (movies, games)",
 }

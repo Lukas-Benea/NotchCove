@@ -56,6 +56,35 @@ nonisolated struct SnapLayout: Identifiable, Hashable {
     static var builtIns: [SnapLayout] { groups.flatMap { $0 } + [nextScreen] }
 }
 
+/// Eine Layout-Karte wie bei Windows 11: mehrere Zonen, jede Zone ist ein Ziel.
+nonisolated struct SnapLayoutGroup: Identifiable, Hashable {
+    let id: String
+    /// Zonen mit eindeutigen IDs (`gruppe.layout`), damit dieselbe Hälfte in mehreren Karten vorkommen kann
+    let zones: [SnapLayout]
+
+    init(id: String, layouts: [SnapLayout], prefixIDs: Bool = true) {
+        self.id = id
+        zones = layouts.map { layout in
+            prefixIDs ? SnapLayout(id: "\(id).\(layout.id)", title: layout.title, target: layout.target) : layout
+        }
+    }
+
+    /// Die Layouts von Windows 11: Hälften, ⅔ + ⅓, Drittel, Hälfte + zwei Viertel, Viertel – dazu Maximieren.
+    static let windows11: [SnapLayoutGroup] = [
+        SnapLayoutGroup(id: "halves", layouts: [SnapLayout.leftHalf, .rightHalf]),
+        SnapLayoutGroup(id: "twoThirds", layouts: [SnapLayout.leftTwoThirds, .rightThird]),
+        SnapLayoutGroup(id: "thirds", layouts: [SnapLayout.leftThird, .centerThird, .rightThird]),
+        SnapLayoutGroup(id: "halfQuarters", layouts: [SnapLayout.leftHalf, .topRight, .bottomRight]),
+        SnapLayoutGroup(id: "quarters", layouts: [SnapLayout.topLeft, .topRight, .bottomLeft, .bottomRight]),
+        SnapLayoutGroup(id: "maximize", layouts: [SnapLayout.maximize]),
+    ]
+
+    /// Karten für die Leiste: Windows-11-Layouts plus eigene Zonen (falls angelegt)
+    static func barGroups(custom: [CustomSnapZone]) -> [SnapLayoutGroup] {
+        custom.isEmpty ? windows11 : windows11 + [SnapLayoutGroup(id: "custom", layouts: custom.map(\.layout), prefixIDs: false)]
+    }
+}
+
 /// Selbst gezeichnete Zone (Raster 6 × 4).
 nonisolated struct CustomSnapZone: Identifiable, Hashable, Codable {
     static let columns = 6

@@ -1,40 +1,29 @@
 import SwiftUI
 
-/// Kachel-Leiste, die beim Ziehen eines Fensters an die Notch erscheint.
+/// Kachel-Leiste, die beim Ziehen eines Fensters an die Notch erscheint – Layouts wie bei Windows 11.
 struct SnapBarView: View {
     let island: NotchViewModel
     @Environment(\.themeStyle) private var style
 
-    private var rows: [[SnapLayout]] {
-        var rows = SnapLayout.groups
-        let custom = AppModel.shared.settings.customSnapZones.map(\.layout)
-        rows[2] += custom
-        if NSScreen.screens.count > 1 { rows[2].append(.nextScreen) }
-        return rows
+    private var groups: [SnapLayoutGroup] {
+        SnapLayoutGroup.barGroups(custom: AppModel.shared.settings.customSnapZones)
     }
 
     private var hoveredTitle: String? {
         guard let id = island.hoveredSnapLayoutID else { return nil }
-        return rows.joined().first { $0.id == id }?.title
+        return groups.flatMap(\.zones).first { $0.id == id }?.title
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Tokens.Spacing.s) {
             Text(hoveredTitle ?? String(localized: "Über einer Kachel loslassen"))
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(hoveredTitle == nil ? style.secondaryText : style.primaryText)
                 .frame(height: 14)
-            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                HStack(spacing: 6) {
-                    ForEach(row) { layout in
-                        SnapTile(layout: layout, isHovered: island.hoveredSnapLayoutID == layout.id)
-                            .background {
-                                GeometryReader { proxy in
-                                    Color.clear.preference(key: SnapTileFramesKey.self,
-                                                           value: [layout.id: proxy.frame(in: .global)])
-                                }
-                            }
-                    }
+            HStack(spacing: Tokens.Spacing.s) {
+                ForEach(groups) { group in
+                    SnapLayoutCard(group: group, hoveredZoneID: island.hoveredSnapLayoutID,
+                                   size: CGSize(width: 84, height: 56), reportsFrames: true)
                 }
             }
             Spacer(minLength: 0)
@@ -46,14 +35,72 @@ struct SnapBarView: View {
     }
 }
 
-private struct SnapTileFramesKey: PreferenceKey {
+struct SnapTileFramesKey: PreferenceKey {
     nonisolated(unsafe) static var defaultValue: [String: CGRect] = [:]
     nonisolated static func reduce(value: inout [String: CGRect], nextValue: () -> [String: CGRect]) {
         value.merge(nextValue()) { $1 }
     }
 }
 
-/// Kleiner Bildschirm mit markiertem Zielbereich.
+/// Eine Layout-Karte: kleiner Bildschirm, darin die Zonen. Jede Zone ist ein eigenes Ziel.
+struct SnapLayoutCard: View {
+    let group: SnapLayoutGroup
+    let hoveredZoneID: String?
+    var size = CGSize(width: 84, height: 56)
+    /// In der Leiste melden die Zonen ihre Lage (für den Treffer-Test beim Ziehen)
+    var reportsFrames = false
+    /// Im Fenster-Tab: Klick auf eine Zone
+    var onSelect: ((SnapLayout) -> Void)? = nil
+    var onHover: ((String?) -> Void)? = nil
+
+    @Environment(\.themeStyle) private var style
+    private let inset: CGFloat = 4
+    private let gap: CGFloat = 3
+
+    var body: some View {
+        let outer = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        let isActive = group.zones.contains { $0.id == hoveredZoneID }
+        ZStack(alignment: .topLeading) {
+            outer.fill(style.hoverFill)
+            ForEach(group.zones) { zone in
+                if let unit = zone.unitRect {
+                    zoneView(zone, unit: unit)
+                }
+            }
+        }
+        .frame(width: size.width, height: size.height)
+        .overlay(outer.strokeBorder(isActive ? style.accent.opacity(0.6) : style.separator.opacity(2.5), lineWidth: 1))
+        .scaleEffect(isActive ? 1.04 : 1)
+        .animation(Tokens.Motion.hover, value: isActive)
+    }
+
+    private func zoneView(_ zone: SnapLayout, unit: UnitRect) -> some View {
+        let innerWidth = size.width - inset * 2, innerHeight = size.height - inset * 2
+        let width = max(4, innerWidth * unit.width - gap)
+        let height = max(4, innerHeight * unit.height - gap)
+        let isHovered = zone.id == hoveredZoneID
+        return RoundedRectangle(cornerRadius: 4, style: .continuous)
+            .fill(isHovered ? style.accent : style.secondaryText.opacity(0.45))
+            .frame(width: width, height: height)
+            .background {
+                if reportsFrames {
+                    GeometryReader { proxy in
+                        Color.clear.preference(key: SnapTileFramesKey.self, value: [zone.id: proxy.frame(in: .global)])
+                    }
+                }
+            }
+            .contentShape(Rectangle())
+            .onHover { onHover?($0 ? zone.id : nil) }
+            .onTapGesture { onSelect?(zone) }
+            .help(zone.title)
+            .accessibilityLabel(zone.title)
+            .accessibilityAddTraits(.isButton)
+            .offset(x: inset + innerWidth * unit.x + gap / 2, y: inset + innerHeight * unit.y + gap / 2)
+            .animation(Tokens.Motion.hover, value: isHovered)
+    }
+}
+
+/// Kleiner Bildschirm mit markiertem Zielbereich (Einstellungen: eigene Zonen).
 struct SnapTile: View {
     let layout: SnapLayout
     let isHovered: Bool
@@ -69,17 +116,10 @@ struct SnapTile: View {
                     .fill(isHovered ? style.accent : style.secondaryText.opacity(0.55))
                     .frame(width: max(4, (size.width - 6) * unit.width - 2), height: max(4, (size.height - 6) * unit.height - 2))
                     .offset(x: 3 + (size.width - 6) * unit.x + 1, y: 3 + (size.height - 6) * unit.y + 1)
-            } else {
-                Image(systemName: "rectangle.on.rectangle")
-                    .font(.caption)
-                    .foregroundStyle(isHovered ? style.accent : style.secondaryText)
-                    .frame(width: size.width, height: size.height)
             }
         }
         .frame(width: size.width, height: size.height)
         .overlay(outer.strokeBorder(isHovered ? style.accent : style.separator.opacity(2.5), lineWidth: isHovered ? 1.5 : 1))
-        .scaleEffect(isHovered ? 1.08 : 1)
-        .animation(Tokens.Motion.hover, value: isHovered)
         .accessibilityLabel(layout.title)
     }
 }

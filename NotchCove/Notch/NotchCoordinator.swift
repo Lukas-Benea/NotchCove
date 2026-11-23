@@ -20,6 +20,7 @@ final class NotchCoordinator {
     private let dragDetector = DragDetector()
     private let windowDragMonitor = WindowDragMonitor()
     private let snapPreview = SnapPreviewWindow()
+    private let fullscreenMonitor = FullscreenMonitor()
     private var lastPreviewLayoutID: String?
     private var keyMonitor: Any?
 
@@ -63,6 +64,11 @@ final class NotchCoordinator {
         windowDragMonitor.onEnd = { [weak self] point, window in self?.windowDragEnded(at: point, window: window) }
         windowDragMonitor.onCancel = { [weak self] in self?.cancelSnap() }
         updateWindowSnap()
+
+        fullscreenMonitor.onChange = { [weak self] screens in
+            self?.controllers.values.forEach { $0.viewModel.isFullscreen = screens.contains($0.screenID) }
+        }
+        fullscreenMonitor.start()
         observe({ [settings] in _ = settings.snapEnabled }, onChange: { [weak self] in self?.updateWindowSnap() })
 
         observe({ [settings] in _ = (settings.dropZoneLayout, settings.dropActionLayout, settings.dropActionPresentation) },
@@ -112,9 +118,9 @@ final class NotchCoordinator {
             if let existing = controllers[screen.uuidString] {
                 existing.layout(on: screen)
             } else {
-                controllers[screen.uuidString] = NotchWindowController(
-                    screen: screen, settings: settings, modules: modules
-                )
+                let controller = NotchWindowController(screen: screen, settings: settings, modules: modules)
+                controller.viewModel.isFullscreen = fullscreenMonitor.fullscreenScreens.contains(screen.uuidString)
+                controllers[screen.uuidString] = controller
             }
         }
     }
@@ -185,7 +191,7 @@ final class NotchCoordinator {
     }
 
     var allSnapLayouts: [SnapLayout] {
-        SnapLayout.builtIns + settings.customSnapZones.map(\.layout)
+        SnapLayout.builtIns + SnapLayoutGroup.barGroups(custom: settings.customSnapZones).flatMap(\.zones)
     }
 
     private func windowDragMoved(to point: CGPoint) {

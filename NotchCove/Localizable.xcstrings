@@ -2268,6 +2268,16 @@
         }
       }
     },
+    "Im Vollbild ausblenden (Filme, Spiele)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide in full screen (movies, games)"
+          }
+        }
+      }
+    },
     "In %@ umwandeln": {
       "localizations": {
         "en": {

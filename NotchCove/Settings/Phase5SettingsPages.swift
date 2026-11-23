@@ -145,6 +145,8 @@ struct ClosedNotchSettingsSection: View {
     var body: some View {
         Section {
             Toggle("Live Activities in der geschlossenen Notch", isOn: $settings.liveActivitiesEnabled)
+            Toggle("Im Vollbild ausblenden (Filme, Spiele)", isOn: $settings.hideActivitiesInFullscreen)
+                .disabled(!settings.liveActivitiesEnabled)
             Toggle("Downloads anzeigen", isOn: $settings.downloadActivityEnabled)
                 .disabled(!settings.liveActivitiesEnabled)
             Toggle("HUD-Ersatz für Lautstärke und Helligkeit", isOn: $settings.hudEnabled)

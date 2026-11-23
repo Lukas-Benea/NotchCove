@@ -137,25 +137,19 @@ private struct WindowActions: View {
     @Environment(\.themeStyle) private var style
     @State private var hoveredLayout: String?
 
-    private let quickLayouts: [SnapLayout] = [
-        .leftHalf, .rightHalf, .maximize, .center, .leftThird, .centerThird, .rightThird,
-        .leftTwoThirds, .rightTwoThirds, .topLeft, .topRight, .bottomLeft, .bottomRight,
-    ]
-
     var body: some View {
-        VStack(alignment: .leading, spacing: Tokens.Spacing.xs) {
-            LazyVGrid(columns: Array(repeating: GridItem(.fixed(40), spacing: Tokens.Spacing.xs), count: 7),
-                      alignment: .leading, spacing: Tokens.Spacing.xs) {
-                ForEach(quickLayouts + module.settings.customSnapZones.map(\.layout)) { layout in
-                    Button {
-                        module.snapper.apply(layout, to: item.window, gap: module.settings.snapGap)
-                        changed()
-                    } label: {
-                        SnapTile(layout: layout, isHovered: hoveredLayout == layout.id, size: CGSize(width: 40, height: 26))
-                    }
-                    .buttonStyle(.plain)
-                    .onHover { hoveredLayout = $0 ? layout.id : (hoveredLayout == layout.id ? nil : hoveredLayout) }
-                    .help(layout.title)
+        VStack(alignment: .leading, spacing: Tokens.Spacing.s) {
+            // Layouts wie bei Windows 11 – Klick auf eine Zone ordnet das Fenster dort an
+            HStack(spacing: Tokens.Spacing.xs) {
+                ForEach(SnapLayoutGroup.barGroups(custom: module.settings.customSnapZones)) { group in
+                    SnapLayoutCard(group: group, hoveredZoneID: hoveredLayout, size: CGSize(width: 54, height: 38),
+                                   onSelect: { zone in
+                                       module.snapper.apply(zone, to: item.window, gap: module.settings.snapGap)
+                                       changed()
+                                   },
+                                   onHover: { id in
+                                       if let id { hoveredLayout = id } else if group.zones.contains(where: { $0.id == hoveredLayout }) { hoveredLayout = nil }
+                                   })
                 }
             }
             HStack(spacing: Tokens.Spacing.xs) {
@@ -172,11 +166,6 @@ private struct WindowActions: View {
                     module.snapper.restore(item.window); changed()
                 }
                 .disabled(!module.snapper.canRestore(item.window))
-                if NSScreen.screens.count > 1 {
-                    ActionChip(symbol: "rectangle.on.rectangle", title: String(localized: "Bildschirm")) {
-                        module.snapper.apply(.nextScreen, to: item.window, gap: module.settings.snapGap); changed()
-                    }
-                }
             }
         }
     }

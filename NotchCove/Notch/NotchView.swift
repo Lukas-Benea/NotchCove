@@ -19,7 +19,7 @@ struct NotchView: View {
         ZStack(alignment: .top) {
             IslandBackground(style: style, shape: shape, isOpen: isOpen, opacity: settings.backgroundOpacity)
 
-            if !isOpen, let activity = AppModel.shared.liveActivities.current {
+            if !isOpen, let activity = viewModel.visibleActivity {
                 // Live Activity: links und rechts neben der Notch
                 HStack(spacing: 0) {
                     activity.leading

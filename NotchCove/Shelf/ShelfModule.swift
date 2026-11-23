@@ -22,6 +22,7 @@ final class ShelfModule: NotchModule {
     let settings: AppSettings
     let selection = ShelfSelection()
     let thumbnails = ThumbnailCache()
+    var usesHorizontalScrolling: Bool { true }
 
     init(store: ShelfStore, actions: ShelfActions, settings: AppSettings) {
         self.store = store

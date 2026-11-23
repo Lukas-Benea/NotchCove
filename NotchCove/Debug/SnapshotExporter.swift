@@ -138,7 +138,7 @@ enum SnapshotExporter {
         let snapIsland = NotchViewModel(screenID: "demo", notch: .init(size: CGSize(width: 185, height: 32), isPhysical: true),
                                         settings: model.settings)
         snapIsland.debugSetSnapMode(true)
-        snapIsland.hoveredSnapLayoutID = SnapLayout.leftHalf.id
+        snapIsland.hoveredSnapLayoutID = "halves.leftHalf"
         let originalPresentation = model.settings.dropActionPresentation
         for theme in [NotchTheme.black, .chrome, .light] {
             model.settings.theme = theme

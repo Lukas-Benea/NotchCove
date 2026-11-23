@@ -28,6 +28,9 @@ protocol NotchModule: AnyObject {
 
     /// Waagrechter Zwei-Finger-Wisch in der offenen Insel (+1 = nach links/weiter, −1 = zurück)
     func handleHorizontalSwipe(_ direction: Int) -> Bool
+
+    /// Hat waagrecht scrollbare Inhalte (Ablage, Verlauf …) – dann wechselt ein Wisch nie das Modul.
+    var usesHorizontalScrolling: Bool { get }
 }
 
 extension NotchModule {
@@ -38,4 +41,5 @@ extension NotchModule {
     func deactivate() {}
     func handleKey(_ event: NSEvent, island: NotchViewModel) -> Bool { false }
     func handleHorizontalSwipe(_ direction: Int) -> Bool { false }
+    var usesHorizontalScrolling: Bool { false }
 }

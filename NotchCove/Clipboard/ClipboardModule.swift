@@ -52,6 +52,7 @@ final class ClipboardModule: NotchModule {
     let settings: AppSettings
     let shelf: ShelfStore
     let state = ClipboardViewState()
+    var usesHorizontalScrolling: Bool { true }
     private let monitor = ClipboardMonitor()
     private let screenshots = ScreenshotWatcher()
     private var isActive = false

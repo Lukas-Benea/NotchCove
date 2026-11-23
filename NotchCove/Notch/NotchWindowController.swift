@@ -30,8 +30,8 @@ final class NotchWindowController {
             let enabled = modules.visibleModules(profile: self.settings.activeProfile)
             let module = enabled.first { $0.id == self.viewModel.selectedModuleID } ?? enabled.first
             if module?.handleHorizontalSwipe(direction) == true { return }
-            // Sonst: zum nächsten/vorherigen Modul wechseln
-            guard !enabled.isEmpty else { return }
+            // Modul per Wisch wechseln nur im Minimal-Modus und nie, wenn das Modul selbst waagrecht scrollt
+            guard self.settings.minimalMode, module?.usesHorizontalScrolling != true, !enabled.isEmpty else { return }
             let index = enabled.firstIndex { $0.id == module?.id } ?? 0
             let next = (index + direction + enabled.count) % enabled.count
             withAnimation(.easeInOut(duration: 0.18)) { self.viewModel.selectedModuleID = enabled[next].id }

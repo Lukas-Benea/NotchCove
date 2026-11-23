@@ -69,9 +69,20 @@ final class NotchViewModel {
         NotchGeometry.openSize(width: settings.openWidth, height: settings.openHeight, notch: notch.size)
     }
 
+    /// Auf diesem Bildschirm läuft eine App im Vollbild
+    var isFullscreen = false
+
+    /// Live Activity, die in der geschlossenen Notch erscheint – im Vollbild (Film, Spiel) keine,
+    /// außer dem HUD (Lautstärke/Helligkeit), das man ja gerade selbst auslöst.
+    var visibleActivity: LiveActivity? {
+        guard let activity = AppModel.shared.liveActivities.current else { return nil }
+        if isFullscreen, settings.hideActivitiesInFullscreen, activity.priority != .hud { return nil }
+        return activity
+    }
+
     /// Breite der Flügel neben der Notch, wenn eine Live Activity läuft
     var activityWings: CGFloat {
-        AppModel.shared.liveActivities.current == nil ? 0 : LiveActivityCenter.wingWidth * 2
+        visibleActivity == nil ? 0 : LiveActivityCenter.wingWidth * 2
     }
 
     var islandSize: CGSize { size(for: state) }
